@@ -1,0 +1,18 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG MATH_UID
+ARG MATH_GID
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PGHOST=/var/run/postgresql
+WORKDIR /app
+COPY requirements.lock .
+RUN python3 -m venv /opt/app-venv \
+    && /opt/app-venv/bin/pip install --no-cache-dir --require-hashes -i https://mirrors.aliyun.com/pypi/simple -r requirements.lock \
+    && groupadd --gid "${MATH_GID}" mathmcp \
+    && useradd --no-create-home --uid "${MATH_UID}" --gid mathmcp --shell /usr/sbin/nologin mathmcp
+COPY VERSION service.py board.py chat_data.py github_delivery.py issue_channel.py task_work.py task_reminders.py goldbach_import.py collaboration.py integrations.py artifacts.py goldbach.py catalogue_sync.py import_catalogue.py lean_review.py lean_review_worker.py lean_audit.py review_quality.py web_review.py login.py operator_cli.py goldbach_environment.json goldbach_container_profile.json BOOTSTRAP_LEAN.md prepare_proof_container.py check_proof_container.py ./
+COPY skills/ai4s-task-workflow/ ./skills/ai4s-task-workflow/
+USER mathmcp:www-data
+ENTRYPOINT ["/opt/app-venv/bin/uvicorn", "service:app", "--uds", "/run/ai4s/http.sock", "--no-access-log"]

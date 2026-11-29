@@ -1,0 +1,24 @@
+{
+  "id": "goldbach-lean-4.36.0-linux-amd64",
+  "authority": "runtime_observation_and_pinned_repository_reference",
+  "observed_at_utc": "2026-11-29",
+  "downloads": {
+    "toolchain_url": "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst",
+    "toolchain_mirror_url": "https://mirror.sjtu.edu.cn/elan/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst",
+    "toolchain_archive_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+    "repository": "https://github.com/CGandGameEngineLearner/goldbach-proofs.git"
+  },
+  "current_container_optional_fields": ["image", "image_id", "root_filesystem"],
+  "expected": {
+    "platform": "linux/amd64",
+    "image": "docker.m.daocloud.io/jenkins/jenkins@sha256:4d85f6cf5a8939647921564952d12a5a761f32a3bc520c2f4e5c3cafa7ea660f",
+    "image_id": "sha256:4d85f6cf5a8939647921564952d12a5a761f32a3bc520c2f4e5c3cafa7ea660f",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "lean_binary_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "lake_binary_sha256": "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2",
+    "lake_manifest_sha256": "417bd1396920d57f7b887c0716a110ab4cab2e66302f5f5537136009168628d0",
+    "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "checkout_revision": "d607328580d8f6749f2ca8883332b85e24c10c0c",
+    "root_filesystem": "read_only"
+  }
+}

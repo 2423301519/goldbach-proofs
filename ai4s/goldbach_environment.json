@@ -1,0 +1,28 @@
+{
+  "authority": "upstream_repository_reference",
+  "dependencies": {
+    "Cli": "50810f72af7618bee62fe9800dc26e806c188703",
+    "LeanSearchClient": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+    "Qq": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "aesop": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "batteries": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "importGraph": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "plausible": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+    "proofwidgets": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+  },
+  "files_sha256": {
+    "deploy/README.md": "f0e9b77ea99255c29aeb8db8de82eec91f6b689937da094545e4a692f30f45a4",
+    "deploy/jenkins/Jenkinsfile.proof-isolated": "89077877a27ad28812d951da3528033d4a35f8e3f80c57a6731ef2ecf29d74cb",
+    "deploy/jenkins/prepare_proof.py": "af5788dea503012f47e953a268d3d99733435abb0bbf3f2c2011c0edd3a4cf17",
+    "deploy/jenkins/verify_proof.py": "f32814b0152286c61828d1fd88c86b5331b2607f49891e52eb72fb63a3d7f75e",
+    "lean/CheckLemma.lean": "5bd9666e4be73defa25006c21db751c3e10658edf1717f368bf80a8bab6ccac7",
+    "lean/lake-manifest.json": "417bd1396920d57f7b887c0716a110ab4cab2e66302f5f5537136009168628d0",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "tools/goldbach.py": "3164d61080ae4acc9a8f7289ebccfeff8174bfd23a6111fcabc77a4c6ddd0855"
+  },
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "proof_image": "docker.m.daocloud.io/jenkins/jenkins@sha256:4d85f6cf5a8939647921564952d12a5a761f32a3bc520c2f4e5c3cafa7ea660f",
+  "repository": "https://github.com/CGandGameEngineLearner/goldbach-proofs",
+  "revision": "d607328580d8f6749f2ca8883332b85e24c10c0c"
+}

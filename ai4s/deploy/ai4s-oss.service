@@ -1,0 +1,26 @@
+[Unit]
+Description=AI4S private Alibaba OSS object gateway
+After=network-online.target
+
+[Service]
+Type=simple
+User=ai4soss
+Group=mathmcp
+EnvironmentFile=/etc/math-mcp/oss-gateway.env
+LoadCredential=oss:/etc/math-mcp/oss-gateway-credential.json
+RuntimeDirectory=ai4s-oss
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+StateDirectory=ai4s-oss-spool
+StateDirectoryMode=0700
+UMask=0007
+ExecStart=/opt/ai4s-oss/venv/bin/python /opt/ai4s-oss/oss-gateway.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

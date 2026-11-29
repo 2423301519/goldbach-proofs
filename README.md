@@ -26,3 +26,7 @@ Mathematicians guide the research and review formal statements. Anyone can bring
 Community proofs live under `Conjectures`. Each task keeps its ID and statement across the namespace migration. To look up a historical module in a newer checkout, run `python3 tools/migrations/catalogue-crosswalk.py 51fab61e` from the repository root. Historical verification records identify the source at the revision they checked.
 
 Apache-2.0. The public site, research map and verification records are maintained in this repository.
+
+## AI4S MCP
+
+本 fork 的 [AI4S 协作工具](ai4s/) 包含 MCP 客户端和服务端。AI4S 调用 Goldbach 任务台 API，并在本机通过 GitHub CLI 读写讨论和评语。原有 [Goldbach CLI](tools/goldbach.py) 和 Lean 项目可从各自目录使用。
