@@ -10,6 +10,7 @@ CATALOGUE_PR = {
     "research/problems.json", ".github/workflows/catalogue.yml",
 }
 GRH_PATHS = {
+    "lean/ResearchSupport/Defs/LiLiu.lean", "lean/ResearchSupport/LiLiuGRH.lean",
     "lean/ResearchSupport/GRH.lean", "lean/CheckLemma.lean", "lean/lean-toolchain",
     "deploy/jenkins/check-grh.sh", ".github/workflows/grh.yml",
 }

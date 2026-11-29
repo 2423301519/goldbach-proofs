@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - 'lean/ResearchSupport/GRH.lean'
+      - 'lean/ResearchSupport/Defs/LiLiu.lean'
+      - 'lean/ResearchSupport/LiLiuGRH.lean'
       - 'lean/ResearchSupport/GRHSource/**'
       - 'lean/CheckerSuite/GRHConsumer*'
       - 'lean/CheckLemma.lean'
@@ -32,5 +34,5 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check a proof that uses all five GRH theorems
         run: |
-          lake build checklemma +CheckerSuite.GRHConsumer
+          lake build checklemma +CheckerSuite.GRHConsumer +ResearchSupport.LiLiuGRH
           lake env .lake/build/bin/checklemma CheckerSuite.GRHConsumer CheckerSuite/GRHConsumer.statement check

@@ -13,5 +13,5 @@ for i in "${!modules[@]}"; do
   module=${modules[i]%.lean}
   modules[i]=+${module//\//.}
 done
-lake build checklemma +CheckerSuite.GRHConsumer "${modules[@]}"
+lake build checklemma +CheckerSuite.GRHConsumer +ResearchSupport.LiLiuGRH "${modules[@]}"
 lake env .lake/build/bin/checklemma CheckerSuite.GRHConsumer CheckerSuite/GRHConsumer.statement check
