@@ -461,14 +461,13 @@ def local_check_proof(lean_bytes, gap, repo_root):
         if not match:
             break
         mod = match.group(1)
-        if mod in {"ResearchSupport.GRH", "ResearchSupport.GRHSource"} or mod.startswith("ResearchSupport.GRHSource."):
-            raise SystemExit(f"REFUSED: line {idx + 1}: GRH imports ({mod}) are temporarily disabled.")
+        grh_source_ok = "ResearchSupport.GRH" in allowed and mod.startswith("ResearchSupport.GRHSource.")
         community_ok = (
             bool(_COMMUNITY_MODULE.fullmatch(mod))
             and mod != gap.get("module")
             and (repo_root / "lean" / Path(*mod.split("."))).with_suffix(".lean").is_file()
         )
-        if not (mod == "Mathlib" or mod.startswith("Mathlib.") or mod in allowed or community_ok):
+        if not (mod == "Mathlib" or mod.startswith("Mathlib.") or mod in allowed or grh_source_ok or community_ok):
             raise SystemExit(
                 f"REFUSED: line {idx + 1}: import {mod} is not allowed "
                 "(only Mathlib, modules listed in gap.imports, and verified community modules on main)."
