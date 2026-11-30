@@ -36,7 +36,7 @@
 
 ## GitHub 贡献者授权和知乎署名
 
-站点维护者在 GitHub 注册专用 GitHub App，开启 Device Flow，权限只保留默认的身份读取所需范围，无需仓库写权限。将公开的 Client ID 设为 `goldbach-web.service` 的 `GOLDBACH_GITHUB_CLIENT_ID`，然后重载 systemd 并重启服务。设备授权不需要应用密钥，服务器验证 GitHub 返回的数字用户 ID 后即丢弃令牌。现有贡献者凭证仍可使用，旧版客户端仍可调用原验证接口。
+站点维护者在 GitHub 注册专用 GitHub App，开启 Device Flow，权限只保留默认的身份读取所需范围，无需仓库写权限。将公开的 Client ID 设为 `goldbach-web.service` 的 `GOLDBACH_GITHUB_CLIENT_ID`，然后重载 systemd 并重启服务。Client ID 形如 `Iv1.<hex>` 或 `Iv<字母数字>`；值无效时服务照常启动，设备授权停用并在服务日志中说明，原署名流程保持可用。设备授权不需要应用密钥，服务器验证 GitHub 返回的数字用户 ID 后即丢弃令牌。现有贡献者凭证仍可使用，旧版客户端仍可调用原验证接口。
 
 上线后，用工作区已有的 GitHub CLI 登录运行 `python tools/goldbach.py auth`，在 GitHub 完成授权，核对同一账号收到贡献者凭证。再从主域名实测可选的知乎署名。设备授权关闭时，浏览器仍提供原署名流程。
 

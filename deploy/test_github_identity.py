@@ -90,7 +90,7 @@ class GithubOwnershipTests(unittest.TestCase):
 class GithubDeviceTests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
-        self.auth = identity.GithubDeviceAuth(Path(directory) / "devices.sqlite", "Iv1test12345")
+        self.auth = identity.GithubDeviceAuth(Path(directory) / "devices.sqlite", "Iv1.12864abcd1232048")
         self.clock = self.enterContext(patch.object(identity.time, "time", return_value=1000))
         self.github = self.enterContext(patch.object(identity, "github_json"))
         self.github.return_value = {"device_code": "a" * 40, "user_code": "ABCD-1234",
@@ -135,3 +135,13 @@ class GithubDeviceTests(unittest.TestCase):
         self.assertEqual([item.args[0] for item in desk.call_args_list],
                          ["auth-device-start", "auth-device-poll", "auth-device-poll"])
         save.assert_called_once_with("alice", "site-fixture", 23, 8000)
+
+
+class ClientIdTests(unittest.TestCase):
+    def test_documented_github_app_client_ids_are_accepted(self):
+        for value in ("Iv1.12864abcd1232048", "Iv1.b507a08c87ecfe98", "Iv23lipLVaf9muvHhIXC"):
+            self.assertTrue(identity.valid_client_id(value), value)
+
+    def test_malformed_client_ids_are_rejected(self):
+        for value in ("", "Iv1.", "Iv1.abc/def", "Iv 1", "x" * 65, "Iv1..abc", ".abc", None, 5):
+            self.assertFalse(identity.valid_client_id(value), value)

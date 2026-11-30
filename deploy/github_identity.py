@@ -54,6 +54,12 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 GITHUB_DEVICE_URL = "https://github.com/login/device"
+CLIENT_ID = re.compile(r"[A-Za-z0-9]{1,63}(?:\.[A-Za-z0-9]{1,63})?", re.ASCII)
+
+
+def valid_client_id(value):
+    """Accept the documented GitHub App client ID forms: `Iv1.<hex>` and `Iv<alphanumerics>`."""
+    return isinstance(value, str) and len(value) <= 64 and CLIENT_ID.fullmatch(value) is not None
 
 
 def github_json(url, *, form=None, token=None):
@@ -79,7 +85,7 @@ class GithubDeviceAuth:
     """Exchange site-issued device codes and retain only the verified GitHub identity."""
 
     def __init__(self, path, client_id):
-        if not re.fullmatch(r"[A-Za-z0-9]{10,64}", client_id):
+        if not valid_client_id(client_id):
             raise ValueError("invalid_github_client_id")
         self.path = path
         self.client_id = client_id

@@ -37,8 +37,14 @@ CREDS = Path(os.environ["CREDENTIALS_DIRECTORY"])
 SECRET = (CREDS / "webhook").read_bytes().strip()
 DB = Path(os.environ["STATE_DIRECTORY"]) / "verdicts.sqlite3"
 oauth_credential = CREDS / "zhihu-oauth"
-github_client_id = os.environ.get("GOLDBACH_GITHUB_CLIENT_ID")
-GITHUB_DEVICE = GithubDeviceAuth(DB.with_name("github-device.sqlite3"), github_client_id) if github_client_id else None
+github_client_id = os.environ.get("GOLDBACH_GITHUB_CLIENT_ID", "").strip()
+GITHUB_DEVICE = None
+if github_client_id:
+    try:
+        GITHUB_DEVICE = GithubDeviceAuth(DB.with_name("github-device.sqlite3"), github_client_id)
+    except (ValueError, OSError, sqlite3.Error) as error:
+        print(f"GitHub device authorization disabled: unusable GOLDBACH_GITHUB_CLIENT_ID ({error})",
+              file=sys.stderr, flush=True)
 ZHIHU = ZhihuOAuth(DB.with_name("contributor-links.sqlite3"), json.loads(oauth_credential.read_bytes())
                    if oauth_credential.is_file() else None, github_device=GITHUB_DEVICE)
 LIVE_RELEASE = Path("/opt/goldbach-catalogues/current")

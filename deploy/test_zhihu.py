@@ -304,7 +304,7 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertFalse(self.app.public_profiles())
 
     def test_github_device_binding_confirms_public_consent_without_gist(self):
-        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1test12345")
+        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1.12864abcd1232048")
         cookie, csrf = self.login()
         status, _, page = self.request("GET", self.home, cookie=cookie)
         self.assertEqual(status, 200)
