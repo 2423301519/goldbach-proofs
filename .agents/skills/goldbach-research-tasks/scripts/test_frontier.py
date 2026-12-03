@@ -51,3 +51,22 @@ class FrontierTests(unittest.TestCase):
         self.assertEqual(prepare(self.gaps, self.snapshot)["open"], 0)
         with self.assertRaisesRegex(ValueError, "open proposition"):
             self.review()
+
+    def test_closed_or_refuted_parent_is_not_open(self):
+        for flag in ("resolved", "refuted", "claims_closed"):
+            snap = {"gaps": [{**self.gaps[0], "proved": False, flag: True}],
+                    "desk": {"assignments": {}}}
+            self.assertEqual(prepare(self.gaps, snap)["open"], 0)
+            with self.assertRaisesRegex(ValueError, "open proposition"):
+                review_plan(self.plan, self.gaps, snap, "goldbach", "a" * 40)
+
+    def test_ignores_unformalized_answer_review_entries(self):
+        self.snapshot["gaps"].append({
+            "id": "L-erdos-p999",
+            "proved": False,
+            "generated": False,
+            "statement_sha256": None,
+        })
+        result = prepare(self.gaps, self.snapshot)
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["open"], 1)

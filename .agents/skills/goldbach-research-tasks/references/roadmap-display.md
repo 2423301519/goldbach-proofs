@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 强哥德巴赫首页的「研究地图」 | 读取 `gaps.json` 的 `tracks`，按任务的 `track` 分组，用 `feeds` 连路线 | 用现有稳定 ID 接入已有路线。新路线提供指向同台已有路线的 `feeds`，没有下游时填空数组。连线应无环。主线方向变化时同步更新 `research/ROADMAP.md`，核对中英文入口。 |
 | 研究分站的「研究路线」及地图 | 读取该题 `problems.json` 的 `roadmap`。阶段的 `tasks[].id` 决定面板、地图分组和任务详情绑定 | 接入已有阶段时填准确的 `existing_stage_en`，沿用该阶段稳定的 `route_id`。新阶段由源文件生成。任务只挂在一个阶段。 |
+| Erdős 分站的平铺可搜索题表 | 由 `erdos` 的 `gaps` 与 `original_questions` 合并生成；每条原题以 `statement_revisions` 末尾 ID 作为当前公开声明 | 形式化或修订原题完整 Lean 声明时，新建版本化 ID 并在 `original_questions[原ID].statement_revisions` 追加新 ID，保留旧任务及历史租约。 |
 
 运行下面的命令，并将分目录源文件与有变更的生成清单一起提交。调整已有路线的标题或说明时，先查它由旧清单还是分目录源文件维护，在相应来源修改。移动已发布任务前，核对旧链接和任务租约。
 
@@ -19,7 +20,7 @@ python -B -m unittest research.test_catalogue research.test_route_sources
 
 ## 页面验收
 
-在预览或部署后的页面用 `lang=zh` 和 `lang=en` 各检查一次。主站从 `/?lang=zh#lemmas` 进入地图，路线可用 `/?lang=zh#route=<route-id>` 直达。分站从 `/problems/<desk>/?lang=zh#roadmap` 打开路线面板，也可用 `#track-<route-id>` 跳到该面板再展开。复制任务直达链接时使用该面板生成的链接。
+在预览或部署后的页面用 `lang=zh` 和 `lang=en` 各检查一次（正式站 `https://www.goldbach.tech`，独立前端预发布站 `https://staging.goldbach.tech` 会在目录合入 `main` 后自动同步只读快照并提供 `/versions` 对比）。主站从 `/?lang=zh#lemmas` 进入地图，路线可用 `/?lang=zh#route=<route-id>` 直达。分站从 `/problems/<desk>/?lang=zh#roadmap` 打开路线面板，也可用 `#track-<route-id>` 跳到该面板再展开。复制任务直达链接时使用该面板生成的链接。
 
 1. 在地图或路线面板找到预期的双语标题。确认新增任务都在正确路线，且没有落到「未分路线的命题」或主站的未分轨任务组。主站抽查 `feeds` 的方向，分站抽查同一任务能从地图筛选及路线面板找到。
 2. 点开新任务，确认详情显示正确的 ID、命题、证明状态和领取入口。挑战题的开放状态和领取方式应符合 `challenge_only`、`claims_closed`。在窄屏检查路线列表与详情可操作。

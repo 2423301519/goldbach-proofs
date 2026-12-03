@@ -55,7 +55,7 @@ PR 正文为每个新任务记录父题瓶颈、可调用的已证输入、待�
 
 ## 定位缺口
 
-从仓库根目录运行命令。用 `git fetch origin main` 核对研究基线，保留其他维护者的工作树改动。查询主站 `/api/catalogue-status` 或分站 `/problems/<slug>/api/catalogue-status`，按 `gaps[].proved` 查看已证与开放命题。结合 `desk.assignments` 查看在途任务。记录取样时间、目标 ID、冻结声明和已经可复用的结果。用户只要方案时，到路线建议为止。
+从仓库根目录运行命令。用 `git fetch origin main` 核对研究基线，保留其他维护者的工作树改动。查询主站 `/api/catalogue-status` 或分站 `/problems/<slug>/api/catalogue-status`（建议优先使用 `python tools/goldbach.py catalogue-status --problem <研究台>`，自动走 gzip + compact 增量缓存），按 `gaps[]` 中的 `proved`、`resolved`、`refuted` 和 `claims_closed` 查看已证、已证伪、已关领与开放命题。结合 `desk.assignments` 查看在途任务。记录取样时间、目标 ID、冻结声明和已经可复用的结果。用户只要方案时，到路线建议为止。
 
 读父命题的 Lean 原文，逐项核对量词、参数范围、显式假设和最终结论。给每个子题说明它向下一步提供哪个估计、恒等式或构造。把容易并行的输入、组合输入的归约、仍然困难的目标分别标明。几个估计需要同时成立时，统一尺度、权重、阈值和误差预算。例如可将二次素因子中段质量分为两个互斥带，证明分割恒等式，分别研究一个最终一致上界和一个无界多尺度上界，最后证明它们可以在同一尺度合并。
 
@@ -66,13 +66,14 @@ PR 正文为每个新任务记录父题瓶颈、可调用的已证输入、待�
 新增任务先按[分目录发布约定](../../../research/problems/README.md)放进所属研究台、路线的 tasks 目录。每个 ID 单独建文件。数学依赖通过 `depends_on` 记录。全站已验证社区模块可跨题引用。用 imports 推荐与本题直接相关的模块。运行 `python research/build_catalogue.py --write` 后一并提交生成清单。已发布任务和在审 PR 沿用原路径。以下字段和验证约定两种格式共用。
 
 - 哥德巴赫主站使用 [gaps.json](../../../research/gaps.json) 中的 `gaps` 和 `tracks`（每条路线自带 `feeds`）。每道新题关联有效的 `track`、`program` 和适当的 `role`。主线数学方向改变时更新 [ROADMAP.md](../../../research/ROADMAP.md)，并核对中英文首页的路线摘要。
-- 分站使用 [problems.json](../../../research/problems.json) 对应 slug 下的 `gaps` 与 `roadmap`。在阶段的 `tasks` 中引用同一分站的题目 ID，并为阶段和任务填写中英文文本。只改阶段顺序、说明或引用时，可保留原有题目。
+- 分站使用 [problems.json](../../../research/problems.json) 对应 slug 下的 `gaps` 与 `roadmap`（新增分站同步登记到 `research/problems/README.md`，需要开放正式反驳 `reductions: true` 时同步加入 `research/build_catalogue.py` 的 `REFUTATION_DESKS`；当前 `hash-collision-lab` 与 `erdos` 不开放正式反驳）。在阶段的 `tasks` 中引用同一分站的题目 ID，并为阶段和任务填写中英文文本。只改阶段顺序、说明或引用时，可保留原有题目。
+- `erdos` 分站使用平铺可搜索题表与 `original_questions`：尚未形式化的原题以 `answer_review` 条目暴露；补全或修正已有原题的完整 Lean 声明时，不得直接覆写旧声明，应新建版本化 ID（如 `L-erdos-p32-v2`），在 `problems.json` 对应 `original_questions[原ID].statement_revisions` 末尾追加新 ID，同时保留旧任务及其历史租约并在旧题 `brief` 中指向新版 ID。
 - 遵循同分支相邻记录的字段和 [目录测试](../../../research/test_catalogue.py)。新任务 `L-goldbach-example` 对应模块 `Conjectures.Goldbach.Example`、文件 `lean/Conjectures/Goldbach/Example.lean`。任务生成器派生新任务的 `module` 和 `file`。全站 ID、模块名和文件路径须唯一。填写完整 `statement`、两种语言的 `plain_statement` 与 `brief`、可核对的 `source`，所有新任务填写 `"parallel": true`。使用项目允许的导入。
 - 既有领取记录绑定声明字节的 SHA-256。扩充目录时对比基线，核对旧题 ID 和声明。修正改变数学含义的已发布命题时使用新 ID，在路线中解释替代关系并处理旧任务的在途领取和历史记录。仅重写路线说明不需要换 ID。
 
 ## 并行领取与积分
 
-所有开放命题都允许不同参与者同时领取并独立提交。有在途尝试时仍可领取。已设 `claims_closed: true` 或已登记证伪的题不再发放新领取；`challenge_only: true` 的题只接受按 ID 的新领取（两个字段见[分目录发布约定](../../../research/problems/README.md)）。发布前核对新任务源包含 `"parallel": true`，发布后核对任务详情 `/api/task?lemma=<ID>` 的 `parallel`、`challenge_only`、`claims_closed` 和 `refutation`（状态接口 `gaps[]` 只有 `id`、`proved`、`generated`、`statement_sha256`）。
+所有开放命题都允许不同参与者同时领取并独立提交。有在途尝试时仍可领取。已设 `claims_closed: true` 或已登记证伪的题不再发放新领取；`challenge_only: true` 的题只接受按 ID 的新领取（两个字段见[分目录发布约定](../../../research/problems/README.md)）。发布前核对新任务源包含 `"parallel": true`，发布后核对任务详情 `/api/task?lemma=<ID>` 的 `parallel`、`challenge_only`、`claims_closed` 和 `refutation`；状态接口 `/api/catalogue-status` 的 `gaps[]` 已返回 `id`、`proved`、`resolved`、`refuted`、`claims_closed`、`generated`、`statement_sha256`（`view=compact` 亦同步提供对应下标数组）。
 
 积分以服务器登记提交时的分值为准，归首个通过权威 Lean 核验的解决结果。已登记的证伪和原题证明共享一次奖励。题单和 PR 说明应指引参与者优先选择有可行路线且在途尝试最少的任务，同等竞争下再比较积分（与 `deploy/join-zh.txt` 的选题规则一致）。
 
@@ -86,12 +87,12 @@ PR 正文为每个新任务记录父题瓶颈、可调用的已证输入、待�
 
 选题时按数学对象和 Lean 声明找依赖。核对线上权威裁决、可信基线中的证明源码和实际定理类型。把同台的直接依赖写入 `depends_on`，运行 `python research/build_catalogue.py --write`，逐个核对生成的 `imports`。任务清单可推荐直接依赖。未获核验或尚未进入基线的输入只登记依赖。无需为了复用而再发一个相同引理，也不要假定任意仓库模块都已授权导入。
 
-在双语证明提示中提醒 Agent 可以导入仓库已核验的引理，所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，在 Lean 文件顶部单独写一行 import <模块名>。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 16 个。生产已开放 GRH 模块（`grh_show_term`）：证明文件可直接 `import Main`（五个主结论）以及 `Statements`、`Lib.*`、`New.*`，无需任务登记；`grh-compact_show_term` 和 `Challenge` 不可导入。带 GRH 前提的题目在提示中说明该前提已由 `grh_show_term` 无条件给出，剩余未证前提照常写入正式命题。提示正文无需逐个列出模块或定理。核对使用时的尺度、权重和常数与原定理一致。组合任务在固定工具链检查一份实际调用该定理的证明。上线后从任务详情、领取响应或状态接口核对允许导入的模块。冻结声明继续遵守现有检查器的声明规则。
+在双语证明提示中提醒 Agent 可以导入仓库已核验的引理，所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，在 Lean 文件顶部单独写一行 import <模块名>。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 16 个；当前 CI 已启用社区依赖内核复核缓存（`kernel-v1/`）与弹性 JIT 子节点池，设计 `depends_on` 与推荐 `imports` 时应只挂直接依赖、避免无必要的深层依赖膨胀（以免超出弹性节点的依赖源码预算回退主 CI）。生产已开放 GRH 模块（`grh_show_term`）：证明文件可直接 `import Main`（五个主结论）以及 `Statements`、`Lib.*`、`New.*`，无需任务登记；`grh-compact_show_term` 和 `Challenge` 不可导入。带 GRH 前提的题目在提示中说明该前提已由 `grh_show_term` 无条件给出，剩余未证前提照常写入正式命题。提示正文无需逐个列出模块或定理。核对使用时的尺度、权重和常数与原定理一致。组合任务在固定工具链检查一份实际调用该定理的证明。上线后从任务详情、领取响应或状态接口核对允许导入的模块。冻结声明继续遵守现有检查器的声明规则。
 
 ## 验证、发布与回读
 
 1. 运行 `python research/build_catalogue.py`、`python -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue tools.migrations.test_catalogue_crosswalk`（目录 CI 跑的同一组测试，见 `.github/workflows/catalogue.yml`）和 `git diff --check`。该工作流还会用固定版本 Lean 在只导入 Mathlib 的环境里逐条 elaborate 全部声明（`research/strong-goldbach.lean`、`research/check-statement-scope.lean`），所以声明只能使用 Mathlib，`H → A ↔ B` 这类写法要显式加括号。人工核对中英文描述与 Lean 类型是否一致，尤其是自然数减法、整除、求和括号和存在量词。若实际需要导入其他已证引理，核对它已存在于受信基线，提交者能够按导入规则使用。
 2. 参照 [Desk 测试](../../../deploy/test_desk.py)，用临时 SQLite 初始化各受影响的 Desk，调用 `/api/desk/claim`，逐一验证新增 ID 返回 201 且领取对应题目。验证过程使用隔离租约。
-3. 创建 PR 后核对 `Goldbach CI / catalogue PR`，修正在预检中发现的问题。完成数学审核和仓库检查后，用项目所有者或获授权的数学任务发布者账号 squash 合并到 main。默认继续执行下一步，直到线上题单回读成功。
-4. 合并后查看该 SHA 的 `Goldbach CI / catalogue release`。目录由服务器定时器按 main 第一父链自动发布（约 5 分钟，见[自动发布运维](../../../deploy/catalogue-release.md)），等待轮询后再查看网站 `research-changes` 和 `/api/catalogue-status`，检查生产快照里的新增 ID 和冻结声明。不要把 PR 检查通过或合并动作单独报告为已上线。
+3. 创建 PR 后核对 `Goldbach CI / catalogue PR`，修正在预检中发现的问题。完成数学审核和仓库检查后，必须使用项目所有者或已在生产 `GOLDBACH_CATALOGUE_MERGER_IDS` 白名单内（独立于网站发布名单 `GOLDBACH_SITE_RELEASE_MERGER_IDS`）的 GitHub 账号 squash 合并到 `main`，否则会自动发布卡单。默认继续执行下一步，直到线上题单回读成功。
+4. 合并后查看该 SHA 的 `Goldbach CI / catalogue release`。正式站目录由服务器定时器按 `main` 第一父链自动发布（约 5 分钟，见[自动发布运维](../../../deploy/catalogue-release.md)），同时独立前端预发布站（`https://staging.goldbach.tech`，对应 `Goldbach-Proofs/goldbach-web`）也会只读增量拉取上游 `main` 快照并在 `/versions` 提供版本对比。等待轮询后再查看正式站 `/health`、`research-changes` 和 `/api/catalogue-status`（必要时一并复核预发布站），检查生产快照里的新增 ID 和冻结声明。不要把 PR 检查通过或合并动作单独报告为已上线。
 5. 给出 PR、CI、受影响研究台与任务链接。区分目录类型检查与提交者的 `Goldbach CI / formal Lean verdict` 及任务台裁决。

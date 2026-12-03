@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 from graphlib import TopologicalSorter
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -23,16 +23,27 @@ def load_snapshot(problem, path):
         data = path.read_bytes()
     else:
         prefix = "" if problem == "goldbach" else f"/problems/{problem}"
-        with urlopen(f"https://www.goldbach.tech{prefix}/api/catalogue-status", timeout=30) as response:
+        request = Request(
+            f"https://www.goldbach.tech{prefix}/api/catalogue-status",
+            headers={"Accept-Encoding": "gzip"},
+        )
+        with urlopen(request, timeout=30) as response:
             data = response.read()
     if data.startswith(b"\x1f\x8b"):
         data = gzip.decompress(data)
     return json.loads(data)
 
 
+def is_closed(entry):
+    return bool(entry["proved"] or entry.get("resolved") or entry.get("refuted") or entry.get("claims_closed"))
+
+
 def prepare(gaps, snapshot, parent=None, inputs=()):
     catalogue = {g["id"]: g for g in gaps}
-    static = [g for g in snapshot["gaps"] if not g.get("generated")]
+    static = [
+        g for g in snapshot["gaps"]
+        if not g.get("generated") and not ("statement_sha256" in g and g["statement_sha256"] is None)
+    ]
     live = {g["id"]: g for g in static}
     if (len(live) != len(static) or set(catalogue) != set(live)
             or any(type(live[k]["proved"]) is not bool
@@ -45,23 +56,28 @@ def prepare(gaps, snapshot, parent=None, inputs=()):
     consumers = {k: [] for k in catalogue}
     for k, gap in catalogue.items():
         for dep in gap.get("depends_on", []):
-            if not live[k]["proved"] and dep in consumers:
+            if not is_closed(live[k]) and dep in consumers:
                 consumers[dep].append(k)
 
     def describe(k):
         g = catalogue[k]
-        return {"id": k, "title": g["plain_statement"]["zh"], "proved": live[k]["proved"],
+        entry = live[k]
+        info = {"id": k, "title": g["plain_statement"]["zh"], "proved": entry["proved"],
                 "assignment": assigned.get(k), "track": g.get("track"), "role": g.get("role"),
                 "open_consumers": sorted(consumers[k])}
+        for flag in ("resolved", "refuted", "claims_closed"):
+            if flag in entry:
+                info[flag] = bool(entry[flag])
+        return info
 
     if parent is None:
         if inputs:
             raise ValueError("--input requires --parent")
-        candidates = [describe(k) for k in catalogue if not live[k]["proved"]]
+        candidates = [describe(k) for k in catalogue if not is_closed(live[k])]
         candidates.sort(key=lambda g: (g["assignment"] is not None, -len(g["open_consumers"]),
                                        g["role"] == "endpoint", g["id"]))
         return {"total": len(live), "open": len(candidates), "candidates": candidates}
-    if parent not in live or live[parent]["proved"]:
+    if parent not in live or is_closed(live[parent]):
         raise ValueError("parent must be an open proposition on this desk")
     if parent in inputs or len(set(inputs)) != len(inputs) or any(k not in live for k in inputs):
         raise ValueError("use distinct inputs from this desk and exclude the parent")

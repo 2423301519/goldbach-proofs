@@ -1,6 +1,6 @@
 # 新任务的研究目录
 
-从本次约定开始，新任务在 `research/problems/<研究台>/routes/<路线>/tasks/<任务 ID>.json` 编辑。每条路线的元数据放在同级的 `route.json`。文件夹使用稳定的英文 slug。研究台名称沿用 goldbach、quadratic-primes、log-rank、no-three-in-line、square-packing、hash-collision-lab、joshi-abc、twin-primes 和 odd-perfect。
+从本次约定开始，新任务在 `research/problems/<研究台>/routes/<路线>/tasks/<任务 ID>.json` 编辑。每条路线的元数据放在同级的 `route.json`。文件夹使用稳定的英文 slug。研究台名称沿用 goldbach、quadratic-primes、log-rank、no-three-in-line、square-packing、hash-collision-lab、joshi-abc、twin-primes、odd-perfect 和 erdos。
 
 ## 新建一条路线
 
